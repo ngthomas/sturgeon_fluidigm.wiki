@@ -15,6 +15,7 @@
 cd /Users/tng/Desktop/tng/sturgeon_fluidigm/data/assess_5thChip
 ln -s /Users/tng/Desktop/tng/sturgeon_fluidigm/data/four_training_chips/*.csv .
 #follow step #2 - https://github.com/ngthomas/sturgeon_fluidigm/blob/master/tutorial/guide_to_combined_plot.Rmd
+# make sure 1382136222.csv is the last csv in the bash for loop script
 #combined all 1-4 plates as plate 1
  awk 'FS=","{if($1<=4){$1=1} if($1==5){$1=2}OFS=","; print $0}' combined_plate.CSV > combined.CSV
 ```

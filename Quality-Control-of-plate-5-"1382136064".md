@@ -100,3 +100,59 @@ csv.file<-read.csv("prior.CSV")
 MakeIntensityPlot(csv.file, prefix="plate_pre_post", n.groups=2)
 
 ```
+
+
+### working with unnormalize data
+```
+cd /Users/tng/Desktop/tng/sturgeon_fluidigm/data/assess_5thChip_rr
+mkdir raw
+cd raw
+
+for i in 1381905043_raw.csv 1381935339_raw.csv 1381992037_raw.csv 1381992302_raw.csv; do cp /Users/tng/Desktop/tng/fluidigm/data/raw/$i $i; done
+
+# transfer 1382136064_raw.csv to here
+
+for i in 1381905043_raw.csv 1381935339_raw.csv 1381992037_raw.csv 1381992302_raw.csv 1382136064_raw.csv; do
+perl -e 'chomp;
+${file_prefix}=$ARGV[0]; 
+open FILE, ${file_prefix}; 
+open O, ">".${file_prefix}.".".++$n; 
+while(<FILE>){
+if(/^\s*$/) { close O; open O, ">".${file_prefix}.".".++$n; }
+else { print O $_;}
+}' $i;
+awk 'NR>2' ${i}.3 |perl -p -e 's/\r//g' > ${i}.exp;
+paste -d "," ${i}.5 ${i}.6 ${i}.7 ${i}.8 ${i}.9 ${i}.10 |awk 'BEGIN{FS=","}{ if(NR>2){print $1","$2","$5","$8","$11","$14","$17}}' > ${i}.raw;
+
+cat ${i}.exp ${i}.raw| awk 'BEGIN{FS=","} {if(NR==1){print $0 ",chDOX, chDYE1, chDYE2, bgDOX, bgDYE1, bgDYE2"} else{e[$1]++; if(e[$1]==2){print d[$1]","$2","$3","$4","$5","$6","$7} d[$1]=$0;  }}' > ${i}_tbl;
+rm ${i}.exp ${i}.raw;
+done
+
+
+rm *_raw.csv.*
+```
+
+```{r}
+library(ggplot2)
+library(plyr)
+library(dplyr)
+source("/Users/tng/Desktop/tng/sturgeon_fluidigm/src/r/depensity.R")
+
+
+setwd("/Users/tng/Desktop/tng/sturgeon_fluidigm/data/assess_5thChip_rr/raw")
+test.FILE.1<-read.csv("1381905043_raw.csv_tbl")
+test.FILE.2<-read.csv("1381935339_raw.csv_tbl")
+test.FILE.3<-read.csv("1381992037_raw.csv_tbl")
+test.FILE.4<-read.csv("1381992302_raw.csv_tbl")
+test.FILE.5<-read.csv("1382136064_raw.csv_tbl")
+
+
+
+sturgeon.FILE <- rbind(cbind("plate"=1, test.FILE.1),
+                       cbind("plate"=1, test.FILE.2),
+                       cbind("plate"=1, test.FILE.3),
+                       cbind("plate"=1, test.FILE.4),
+                       cbind("plate"=2, test.FILE.5))
+
+MakeIntensityPlot(sturgeon.FILE, prefix="replate", n.pages=4, self.exclude = T)
+```
